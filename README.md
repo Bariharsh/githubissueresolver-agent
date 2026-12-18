@@ -1,12 +1,12 @@
 # GitHub Issue Resolver
 
-Paste a GitHub issue URL into the terminal. The agent reads the issue, looks through the repository and suggests a fix. You get a file showing exactly which lines would change, along with an explanation and a plan for testing the fix.
+Open an issue on GitHub, run `uv run main.py` and paste the issue URL. The agent reads the issue and the repository's current code, then explains what might be wrong. When it can suggest a fix, it saves the proposed changes and a test plan on your computer. You decide what to apply.
 
-I built this project to learn how an AI agent decides what to do next. I also wanted to see whether feedback on one bug could help it find the right file for the next one.
+**You can start with an issue you created a minute ago.** You don't need past fixes, a training dataset or a list of predefined problems. The agent starts when you paste a URL. It doesn't monitor GitHub in the background.
 
-[Try the demo](#try-the-demo) · [Investigate an issue](#investigate-an-issue) · [Follow the code](#how-the-agent-works) · [See how feedback works](#how-the-agent-learns-from-feedback)
+[Investigate an issue](#investigate-an-issue) · [Try the demo](#try-the-demo) · [Follow the code](#how-the-agent-works) · [See how feedback works](#how-the-agent-learns-from-feedback) · [What is SWE-bench?](#what-is-swe-bench)
 
-## Try the demo
+## Investigate an issue
 
 You need Git and [uv](https://docs.astral.sh/uv/), a tool that sets up Python projects. This project uses Python 3.14. If you've already downloaded the repository, open a terminal in its folder and skip the first two commands.
 
@@ -15,30 +15,7 @@ git clone https://github.com/Bariharsh/githubissueresolver-agent.git
 cd githubissueresolver-agent
 ```
 
-```bash
-uv sync --locked
-uv run python main.py demo
-uv run python -m unittest discover -v
-```
-
-The first command installs the dependency versions recorded in [uv.lock](uv.lock). Once they're installed, the demo and tests run offline without API keys.
-
-The demo starts with a checkout bug. A customer buys something for $100 and pays 10% tax. The checkout shows $10 instead of $110. Can you spot why?
-
-```diff
- def total(prices, tax):
--    return sum(prices) * tax
-+    subtotal = sum(prices)
-+    return subtotal + subtotal * tax
-```
-
-The line marked `-` calculates just the tax. The two lines marked `+` add it to the original price. This format is called a unified diff. The agent saves it as a patch, a file you can review and apply with Git.
-
-**The first error in the demo is intentional.** The [scripted example](resolver/demo.py) first tries to replace a line that uses `subtotal`. That variable doesn't exist yet. Python rejects the edit and the script tries again with the exact line from the file. The demo shows how the validator works without calling Gemini.
-
-The [integration test](tests/test_resolver.py) applies the patch in a temporary folder. It checks that $100 with 10% tax comes to $110 and that $20 with zero tax stays $20.
-
-## Investigate an issue
+Run `uv sync --locked` to install the versions listed in [uv.lock](uv.lock). If you'd like to see how a proposed fix looks before setting up Gemini, [try the offline demo](#try-the-demo).
 
 Before you start, make sure you have permission to share the repository's contents with Gemini. The agent sends issue text, comments, file paths, selected code and commit messages to the model. It also sends your follow-up questions. Live requests may cost money.
 
@@ -56,7 +33,9 @@ Keep your keys out of chat and Git commits. Git ignores the local `.env` file.
 
 ### Start a conversation
 
-Run `uv run main.py` with no arguments. Paste the address of a real GitHub issue in place of the example URL. Choose a bug with clear steps to reproduce it so you can check the proposed fix yourself.
+Suppose you're training a language model and the loss suddenly becomes `NaN` (meaning "not a number"). Open an issue in your repository and describe what you saw. Include the command you ran, the settings you used and when the problem appeared. Leave out secrets.
+
+Run `uv run main.py` in the resolver folder. At the `You:` prompt, paste the URL of the issue you just opened. Replace the example URL below with yours.
 
 ```text
 You: https://github.com/OWNER/REPO/issues/123
@@ -64,6 +43,8 @@ You: Explain why this happens.
 You: Suggest another fix with a regression test.
 You: exit
 ```
+
+For this training issue, the agent might look for the training loop and read how it calculates the loss. You can ask which lines support its explanation. If you push new code or edit the issue, paste the URL again to start a fresh investigation.
 
 A regression test checks that the bug stays fixed. A useful one fails on the original code and passes after the change.
 
@@ -110,9 +91,36 @@ uv run python main.py evaluate
 
 The latest review for each issue counts. Feedback stays on your machine. Git ignores the runs folder, which can contain sensitive project details. Deleting a run also removes its review.
 
+## Try the demo
+
+This optional exercise uses a scripted checkout bug. You can run it without a GitHub issue. If you've already installed the project, skip the first command.
+
+```bash
+uv sync --locked
+uv run python main.py demo
+uv run python -m unittest discover -v
+```
+
+The first command installs the dependency versions recorded in [uv.lock](uv.lock). Once they're installed, the demo and tests run offline without API keys.
+
+The demo starts with a checkout bug. A customer buys something for $100 and pays 10% tax. The checkout shows $10 instead of $110. Can you spot why?
+
+```diff
+ def total(prices, tax):
+-    return sum(prices) * tax
++    subtotal = sum(prices)
++    return subtotal + subtotal * tax
+```
+
+The line marked `-` calculates just the tax. The two lines marked `+` add it to the original price. This format is called a unified diff. The agent saves it as a patch, a file you can review and apply with Git.
+
+**The first error in the demo is intentional.** The [scripted example](resolver/demo.py) first tries to replace a line that uses `subtotal`. That variable doesn't exist yet. Python rejects the edit and the script tries again with the exact line from the file. The demo shows how the validator works without calling Gemini.
+
+The [integration test](tests/test_resolver.py) applies the patch in a temporary folder. It checks that $100 with 10% tax comes to $110 and that $20 with zero tax stays $20.
+
 ## How the agent works
 
-The easiest way to understand the loop is to follow one request through the code.
+Gemini chooses what to look at next. Python fetches the requested information and gives it back to Gemini. Here's how that loop starts when you paste a URL.
 
 1. [main.py](main.py) takes the URL and starts an investigation.
 2. [github.py](resolver/github.py) reads the issue and up to ten comments. It records the latest commit on the default branch and gets the list of files. The commit acts like a snapshot, so a new push won't change the source halfway through a conversation.
@@ -141,6 +149,8 @@ Python sends validation errors back to Gemini while there are decisions left. On
 
 ## How the agent learns from feedback
 
+On your first issue, the agent compares words in the issue with words in file paths. You can keep using it this way. If you type `accept`, the agent remembers which files that suggestion touched. It can give those files a higher score when you report a similar bug in the same repository. Accepting a suggestion doesn't change the code on GitHub.
+
 Suppose a new issue says "checkout tax rounds incorrectly." The file `checkout.md` shares one word with the issue. The file `shop.py` shares none. A ranking based on file names alone puts the documentation first.
 
 Now suppose you previously accepted a fix in `shop.py` for "checkout tax rounding." The agent can use that example to rank the source file higher. You can follow the same example in `test_feedback_changes_ranking` in the [tests](tests/test_resolver.py).
@@ -161,8 +171,6 @@ This is a form of nearest-neighbor learning. The examples live on disk and Gemin
 
 ## Measure whether feedback helps
 
-In a [25-case SymPy benchmark](BENCHMARK.md), the ranker put a reference file in the top five for 8 cases. Feedback moved one additional file into first place. The report includes the individual ranks and a live Gemini attempt that shows why a patch still needs testing.
-
 Try a few related issues in the same repository. Review each fix before starting the next issue, then type `evaluate` in chat.
 
 The resolver saves two rankings before you review a patch. The baseline uses words from the issue and file paths. The personalized ranking also uses earlier accepted fixes.
@@ -171,6 +179,33 @@ The resolver saves two rankings before you review a patch. The baseline uses wor
 - **Hit@5** asks whether any of the first five files appeared in that patch.
 
 If the relevant file ranked third, that counts as a miss for Hit@1 and a hit for Hit@5. The evaluation uses the latest review per issue and leaves out demos. Only accepted patches contribute to the hit rates, so the numbers tell you about file selection on those cases. They can't tell you how often the agent fixes bugs correctly.
+
+## What is SWE-bench?
+
+SWE stands for software engineering. A benchmark is a set of problems you can use to measure performance. [SWE-bench Lite](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite) collects historical GitHub issues along with the code from before each fix and the changes developers made.
+
+Why use old issues? We know which files the developers changed. That gives us a way to check whether the agent would have looked in the right place.
+
+For example, imagine a developer fixed a checkout bug in `payment.py`. We give the ranker the old issue description and the file names available at the time. If it puts `payment.py` third, that's a hit in the top five and a miss in first place. Only after scoring do we let later cases use that fix as feedback.
+
+I ran this experiment on 25 historical problems from SymPy, a Python math library.
+
+| Where a file from the developer's fix appeared | Using file names alone | With earlier fixes |
+| --- | ---: | ---: |
+| First (Hit@1) | 2 of 25 | 3 of 25 |
+| Top five (Hit@5) | 8 of 25 | 8 of 25 |
+| Top 40 (Hit@40) | 11 of 25 | 11 of 25 |
+
+Feedback moved one more relevant file into first place. The top-five and top-40 counts stayed the same. These results measure how well the ranker finds files. They don't tell us how many bugs Gemini could fix.
+
+| What you want to do | What to run | Where the data comes from |
+| --- | --- | --- |
+| Investigate your own issue | `uv run main.py`, then paste its URL | The agent fetches the issue and files from GitHub on demand. |
+| Learn how a patch gets checked | `uv run python main.py demo` | A scripted example in [demo.py](resolver/demo.py). |
+| Check your own feedback | Type `evaluate` in chat | Reviews saved on your computer. |
+| Repeat the historical experiment | `uv run python benchmark.py` | SWE-bench Lite and historical file lists from GitHub. |
+
+Only the last command downloads benchmark problems. The live agent never reads those problems or their answers. The [benchmark report](BENCHMARK.md) explains how to reproduce the scores and describes a separate live Gemini attempt. You can also inspect [each case's rank](benchmark-results.json).
 
 ## Where to start reading the code
 
