@@ -1,0 +1,252 @@
+[
+  {
+    "id": "sympy__sympy-11400",
+    "commit": "8dcb12a6cf500e8738d6729ab954a261758f49ca",
+    "files": 1401,
+    "reference": [
+      "sympy/printing/ccode.py"
+    ],
+    "baseline": 5,
+    "feedback": 5
+  },
+  {
+    "id": "sympy__sympy-11870",
+    "commit": "5c2e1f96a7ff562d4a778f4ca9ffc9c81557197e",
+    "files": 1493,
+    "reference": [
+      "sympy/functions/elementary/trigonometric.py"
+    ],
+    "baseline": 612,
+    "feedback": 612
+  },
+  {
+    "id": "sympy__sympy-11897",
+    "commit": "e2918c1205c47345eb73c9be68b14c0f15fdeb17",
+    "files": 1419,
+    "reference": [
+      "sympy/printing/latex.py"
+    ],
+    "baseline": 1,
+    "feedback": 1
+  },
+  {
+    "id": "sympy__sympy-12171",
+    "commit": "ca6ef27272be31c9dc3753ede9232c39df9a75d8",
+    "files": 1422,
+    "reference": [
+      "sympy/printing/mathematica.py"
+    ],
+    "baseline": 18,
+    "feedback": 18
+  },
+  {
+    "id": "sympy__sympy-12236",
+    "commit": "d60497958f6dea7f5e25bc41e9107a6a63694d01",
+    "files": 1422,
+    "reference": [
+      "sympy/polys/domains/polynomialring.py"
+    ],
+    "baseline": 716,
+    "feedback": 716
+  },
+  {
+    "id": "sympy__sympy-12419",
+    "commit": "479939f8c65c8c2908bbedc959549a257a7c0b0b",
+    "files": 1429,
+    "reference": [
+      "sympy/matrices/expressions/matexpr.py"
+    ],
+    "baseline": 395,
+    "feedback": 395
+  },
+  {
+    "id": "sympy__sympy-12454",
+    "commit": "d3fcdb72bfcbb560eb45264ac1c03f359436edef",
+    "files": 1427,
+    "reference": [
+      "sympy/matrices/matrices.py"
+    ],
+    "baseline": 58,
+    "feedback": 58
+  },
+  {
+    "id": "sympy__sympy-12481",
+    "commit": "c807dfe7569692cad24f02a08477b70c1679a4dd",
+    "files": 1427,
+    "reference": [
+      "sympy/combinatorics/permutations.py"
+    ],
+    "baseline": 435,
+    "feedback": 435
+  },
+  {
+    "id": "sympy__sympy-13031",
+    "commit": "2dfa7457f20ee187fbb09b5b6a1631da4458388c",
+    "files": 1444,
+    "reference": [
+      "sympy/matrices/sparse.py"
+    ],
+    "baseline": 425,
+    "feedback": 425
+  },
+  {
+    "id": "sympy__sympy-13043",
+    "commit": "a3389a25ec84d36f5cf04a4f2562d820f131db64",
+    "files": 1455,
+    "reference": [
+      "sympy/integrals/intpoly.py"
+    ],
+    "baseline": 178,
+    "feedback": 178
+  },
+  {
+    "id": "sympy__sympy-13146",
+    "commit": "b678d8103e48fdb1af335dbf0080b3d5366f2d17",
+    "files": 1459,
+    "reference": [
+      "sympy/core/operations.py"
+    ],
+    "baseline": 185,
+    "feedback": 185
+  },
+  {
+    "id": "sympy__sympy-13177",
+    "commit": "662cfb818e865f580e18b59efbb3540c34232beb",
+    "files": 1459,
+    "reference": [
+      "sympy/core/mod.py"
+    ],
+    "baseline": 3,
+    "feedback": 3
+  },
+  {
+    "id": "sympy__sympy-13437",
+    "commit": "674afc619d7f5c519b6a5393a8b0532a131e57e0",
+    "files": 1493,
+    "reference": [
+      "sympy/functions/combinatorial/numbers.py"
+    ],
+    "baseline": 6,
+    "feedback": 6
+  },
+  {
+    "id": "sympy__sympy-13471",
+    "commit": "3546ac7ed78e1780c1a76929864bb33330055740",
+    "files": 1494,
+    "reference": [
+      "sympy/core/numbers.py"
+    ],
+    "baseline": 2,
+    "feedback": 2
+  },
+  {
+    "id": "sympy__sympy-13480",
+    "commit": "f57fe3f4b3f2cab225749e1b3b38ae1bf80b62f0",
+    "files": 1495,
+    "reference": [
+      "sympy/functions/elementary/hyperbolic.py"
+    ],
+    "baseline": 1,
+    "feedback": 1
+  },
+  {
+    "id": "sympy__sympy-13647",
+    "commit": "67e3c956083d0128a621f65ee86a7dacd4f9f19f",
+    "files": 1502,
+    "reference": [
+      "sympy/matrices/common.py"
+    ],
+    "baseline": 430,
+    "feedback": 430
+  },
+  {
+    "id": "sympy__sympy-13773",
+    "commit": "7121bdf1facdd90d05b6994b4c2e5b2865a4638a",
+    "files": 1502,
+    "reference": [
+      "sympy/matrices/common.py"
+    ],
+    "baseline": 494,
+    "feedback": 494
+  },
+  {
+    "id": "sympy__sympy-13895",
+    "commit": "4da0b64558e9551a11a99bccc63557ba34f50c58",
+    "files": 1504,
+    "reference": [
+      "sympy/core/numbers.py"
+    ],
+    "baseline": 186,
+    "feedback": 186
+  },
+  {
+    "id": "sympy__sympy-13915",
+    "commit": "5c1644ff85e15752f9f8721bc142bfbf975e7805",
+    "files": 1504,
+    "reference": [
+      "sympy/core/mul.py"
+    ],
+    "baseline": 180,
+    "feedback": 181
+  },
+  {
+    "id": "sympy__sympy-13971",
+    "commit": "84c125972ad535b2dfb245f8d311d347b45e5b8a",
+    "files": 1506,
+    "reference": [
+      "sympy/printing/latex.py"
+    ],
+    "baseline": 116,
+    "feedback": 116
+  },
+  {
+    "id": "sympy__sympy-14024",
+    "commit": "b17abcb09cbcee80a90f6750e0f9b53f0247656c",
+    "files": 1521,
+    "reference": [
+      "sympy/core/numbers.py"
+    ],
+    "baseline": 552,
+    "feedback": 552
+  },
+  {
+    "id": "sympy__sympy-14308",
+    "commit": "fb536869fb7aa28b2695ad7a3b70949926b291c4",
+    "files": 1540,
+    "reference": [
+      "sympy/printing/pretty/pretty.py"
+    ],
+    "baseline": 4,
+    "feedback": 4
+  },
+  {
+    "id": "sympy__sympy-14317",
+    "commit": "fb536869fb7aa28b2695ad7a3b70949926b291c4",
+    "files": 1540,
+    "reference": [
+      "sympy/printing/latex.py"
+    ],
+    "baseline": 2,
+    "feedback": 2
+  },
+  {
+    "id": "sympy__sympy-14396",
+    "commit": "f35ad6411f86a15dd78db39c29d1e5291f66f9b5",
+    "files": 1540,
+    "reference": [
+      "sympy/polys/polyoptions.py"
+    ],
+    "baseline": 39,
+    "feedback": 39
+  },
+  {
+    "id": "sympy__sympy-14774",
+    "commit": "8fc63c2d71752389a44367b8ef4aba8a91af6a45",
+    "files": 1552,
+    "reference": [
+      "sympy/printing/latex.py"
+    ],
+    "baseline": 2,
+    "feedback": 1
+  }
+]

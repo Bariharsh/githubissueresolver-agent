@@ -153,3 +153,28 @@ class ResolverTests(unittest.TestCase):
             self.assertEqual(len(files), 2)
             accepted, = [f for f in files if json.loads(f.read_text()).get("review") == "accept"]
             self.assertIn("subtotal * (1 + tax)", accepted.with_name("fix.patch").read_text())
+
+    def test_benchmark_scores_before_adding_reference(self):
+        from benchmark import score
+
+        memory = []
+        row = dict(instance_id="sample", base_commit="abc", problem_statement="checkout tax",
+                   patch="--- a/shop.py\n+++ b/shop.py\n")
+        files = ["checkout.md", "shop.py"]
+        first = score(row, files, memory)
+        self.assertEqual((first["baseline"], first["feedback"]), (2, 2))
+        second = score(dict(row, instance_id="another"), files, memory)
+        self.assertEqual((second["baseline"], second["feedback"]), (2, 1))
+
+    def test_retry_identifies_rejected_block(self):
+        agent = Investigation(Demo(), Demo().snapshot(), [])
+        agent.run(scripted, budget=2)
+        retry = agent.context["steps"][-1]["result"]
+        self.assertEqual(retry["rejected_blocks"][0]["before"], "    return subtotal * tax")
+
+    def test_rejects_function_inserted_before_else(self):
+        source = "if x:\n    pass\nelif y:\n    pass\nelse:\n    pass\n"
+        edit = Edit(path="printer.py", before="elif y:\n    pass",
+                    after="elif y:\n    pass\n\ndef printer():\n    pass")
+        with self.assertRaisesRegex(ValueError, "Invalid Python"):
+            patch_for([edit], {"printer.py": source}, {"printer.py": set(range(6))})

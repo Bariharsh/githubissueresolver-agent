@@ -137,7 +137,7 @@ The `Action` and `Edit` classes use Pydantic to define the fields Gemini can ret
 
 For each file, Gemini supplies the original lines and their replacement. Python checks that the original block appears exactly once and that the agent has read every line in it. If the same line occurs twice, Gemini can include nearby lines to identify the right occurrence.
 
-Python sends validation errors back to Gemini while there are decisions left. Once the edits pass, Python builds the diff from the saved source. These checks catch invented or ambiguous lines. A patch can still introduce a bug.
+Python sends validation errors back to Gemini while there are decisions left. Once the edits pass, Python parses edited Python files with the local interpreter and builds the diff from the saved source. Code written for another Python version may fail this check. These checks catch invented or ambiguous lines. A patch can still introduce a bug.
 
 ## How the agent learns from feedback
 
@@ -160,6 +160,8 @@ That fraction is called **Jaccard similarity**. The ranker keeps the three close
 This is a form of nearest-neighbor learning. The examples live on disk and Gemini's weights stay fixed. Rejecting a fix keeps it out of the examples. The cutoff and multiplier are design choices you can experiment with in [ranking.py](resolver/ranking.py).
 
 ## Measure whether feedback helps
+
+In a [25-case SymPy benchmark](BENCHMARK.md), the ranker put a reference file in the top five for 8 cases. Feedback moved one additional file into first place. The report includes the individual ranks and a live Gemini attempt that shows why a patch still needs testing.
 
 Try a few related issues in the same repository. Review each fix before starting the next issue, then type `evaluate` in chat.
 

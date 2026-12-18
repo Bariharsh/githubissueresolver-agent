@@ -1,4 +1,5 @@
 """One structured decision per turn. Python owns tool dispatch and patch creation."""
+import ast
 import difflib
 import json
 from typing import Literal
@@ -94,6 +95,14 @@ def patch_for(edits, sources, seen):
         if replacement and lines[end - 1].endswith(newline):
             replacement += newline
         updated = lines[:start] + replacement.splitlines(keepends=True) + lines[end:]
+        if path.endswith(".py"):
+            try:
+                ast.parse("".join(updated), filename=path)
+            except SyntaxError as error:
+                raise ValueError(
+                    f"Invalid Python in {path} at line {error.lineno}: {error.msg}. "
+                    "Read surrounding lines and preserve complete control-flow blocks."
+                ) from None
         for line in difflib.unified_diff(lines, updated, "a/" + path, "b/" + path):
             patch.append(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n")
     return "".join(patch)
@@ -171,6 +180,10 @@ class Investigation:
                 result = {"error": "Return a valid action matching the schema"}
             except ValueError as error:
                 result = {"error": str(error)}
+                if record["action"] == "finish":
+                    result["rejected_blocks"] = [
+                        {"path": edit.path, "before": edit.before[:1500]} for edit in step.edits[:5]
+                    ]
             if isinstance(result, dict) and "error" in result:
                 record["error"] = result["error"]
             self.context["steps"].append({**record, "result": result})
