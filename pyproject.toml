@@ -1,0 +1,12 @@
+[project]
+name = "githubissueresolver-agent"
+version = "0.1.0"
+description = "Read-only GitHub issue investigator with feedback-driven file ranking"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+    "google-genai>=3.11.1",
+    "pydantic>=2.14.4",
+]
